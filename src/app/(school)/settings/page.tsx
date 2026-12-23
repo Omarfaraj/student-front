@@ -1,0 +1,212 @@
+"use client";
+
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useSchool } from "@/components/SchoolContext";
+
+interface StaffRow {
+  id: number;
+  fullName: string;
+  email: string;
+  phone: string;
+  role: string;
+}
+
+export default function SchoolSettingsPage() {
+  const { overview, loading, refresh } = useSchool();
+  const [saving, setSaving] = useState(false);
+  const [savedMsg, setSavedMsg] = useState<string | null>(null);
+  const [staff, setStaff] = useState<StaffRow[]>([]);
+  const [staffForm, setStaffForm] = useState({
+    fullName: "",
+    email: "",
+    phone: "",
+    role: "admin",
+    password: "",
+  });
+
+  const [form, setForm] = useState({
+    name: "",
+    address: "",
+    officePhone: "",
+    currentTermName: "",
+    paymentInstructions: "",
+    faqHandbook: "",
+  });
+
+  const loadStaff = useCallback(async (schoolId: number) => {
+    const res = await fetch(`/api/staff?schoolId=${schoolId}`, { cache: "no-store" });
+    if (res.ok) {
+      const data = await res.json();
+      setStaff(data.staff ?? []);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (overview?.school) {
+      setForm({
+        name: overview.school.name,
+        address: overview.school.address,
+        officePhone: overview.school.officePhone,
+        currentTermName: overview.school.currentTermName,
+        paymentInstructions: overview.school.paymentInstructions,
+        faqHandbook: overview.school.faqHandbook,
+      });
+      void loadStaff(overview.school.id);
+    }
+  }, [overview, loadStaff]);
+
+  if (loading || !overview) {
+    return <div className="card">Loading school settings...</div>;
+  }
+
+  const { school } = overview;
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setSavedMsg(null);
+    try {
+      const res = await fetch(`/api/schools/${school.id}/overview`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      if (res.ok) {
+        setSavedMsg("School profile & WhatsApp AI FAQ handbook updated!");
+        await refresh();
+      }
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleAddStaff(e: FormEvent) {
+    e.preventDefault();
+    setSavedMsg(null);
+    const res = await fetch("/api/staff", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        schoolId: school.id,
+        ...staffForm,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setSavedMsg(data.error || "Could not create staff member");
+      return;
+    }
+    setStaffForm({ fullName: "", email: "", phone: "", role: "admin", password: "" });
+    setSavedMsg(`Added ${data.staff.fullName} (${data.staff.role}) — they can sign in at /login.`);
+    await loadStaff(school.id);
+  }
+
+  return (
+    <div style={{ display: "grid", gap: 18 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+        <div>
+          <h1 style={{ margin: 0, fontSize: 23 }}>School Profile, Staff Roles &amp; Gate QR Kit</h1>
+          <p style={{ margin: "2px 0 0", color: "var(--muted)", fontSize: 13.5 }}>
+            WhatsApp Join Code: <code>JOIN-{school.joinCode}</code> • Mode: <strong>{school.whatsappMode}</strong>
+          </p>
+        </div>
+        <a
+          href={`/api/pdfs/qr-poster/${school.id}`}
+          target="_blank"
+          rel="noreferrer"
+          className="btn btn-emerald"
+        >
+          Download Printable Gate QR Poster PDF
+        </a>
+      </div>
+
+      {savedMsg && (
+        <div className="card" style={{ background: "var(--emerald-soft)", color: "#065f46" }}>
+          {savedMsg}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="card" style={{ display: "grid", gap: 14 }}>
+        <h3 style={{ margin: 0 }}>School Profile &amp; WhatsApp Helpdesk</h3>
+        <div className="grid-2">
+          <div>
+            <label className="label">Official School Name</label>
+            <input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          </div>
+          <div>
+            <label className="label">Current Academic Term</label>
+            <input className="input" value={form.currentTermName} onChange={(e) => setForm({ ...form, currentTermName: e.target.value })} />
+          </div>
+          <div>
+            <label className="label">Physical Address</label>
+            <input className="input" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
+          </div>
+          <div>
+            <label className="label">Office Phone</label>
+            <input className="input" value={form.officePhone} onChange={(e) => setForm({ ...form, officePhone: e.target.value })} />
+          </div>
+        </div>
+        <div>
+          <label className="label">Bank / Mobile-Money Payment Instructions</label>
+          <input className="input" value={form.paymentInstructions} onChange={(e) => setForm({ ...form, paymentInstructions: e.target.value })} />
+        </div>
+        <div>
+          <label className="label">24/7 WhatsApp AI Helpdesk Handbook</label>
+          <textarea
+            className="textarea"
+            rows={4}
+            value={form.faqHandbook}
+            onChange={(e) => setForm({ ...form, faqHandbook: e.target.value })}
+          />
+        </div>
+        <div>
+          <button type="submit" className="btn btn-primary" disabled={saving}>
+            {saving ? "Saving..." : "Save School Settings"}
+          </button>
+        </div>
+      </form>
+
+      <section className="card" style={{ display: "grid", gap: 14 }}>
+        <h3 style={{ margin: 0 }}>Staff &amp; Role-Based Access ({staff.length})</h3>
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+              </tr>
+            </thead>
+            <tbody>
+              {staff.map((u) => (
+                <tr key={u.id}>
+                  <td><strong>{u.fullName}</strong></td>
+                  <td><code>{u.email}</code></td>
+                  <td><span className="badge badge-blue">{u.role.toUpperCase()}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <form onSubmit={handleAddStaff} style={{ display: "grid", gap: 10, paddingTop: 10, borderTop: "1px solid var(--border)" }}>
+          <strong style={{ fontSize: 13.5 }}>+ Add Staff Member</strong>
+          <div className="grid-4">
+            <input className="input" required placeholder="Full Name" value={staffForm.fullName} onChange={(e) => setStaffForm({ ...staffForm, fullName: e.target.value })} />
+            <input className="input" type="email" required placeholder="Work Email" value={staffForm.email} onChange={(e) => setStaffForm({ ...staffForm, email: e.target.value })} />
+            <select className="select" value={staffForm.role} onChange={(e) => setStaffForm({ ...staffForm, role: e.target.value })}>
+              <option value="admin">Admissions Admin</option>
+              <option value="bursar">Bursar (Fees Only)</option>
+              <option value="teacher">Class Teacher (Attendance)</option>
+              <option value="owner">Co-Owner / Principal</option>
+            </select>
+            <input className="input" type="password" required minLength={6} placeholder="Temp Password (6+ chars)" value={staffForm.password} onChange={(e) => setStaffForm({ ...staffForm, password: e.target.value })} />
+          </div>
+          <div>
+            <button type="submit" className="btn btn-emerald">Create Staff Account</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  );
+}
