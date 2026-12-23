@@ -1,10 +1,12 @@
 "use client";
 
+import { RoleGuard } from "@/components/RoleGuard";
+
 import { useState } from "react";
 import { useSchool } from "@/components/SchoolContext";
 import type { AttendanceStatus } from "@/types/domain";
 
-export default function AttendancePage() {
+function AttendancePageInner() {
   const { overview, loading, refresh } = useSchool();
   const [selectedClassId, setSelectedClassId] = useState<number>(0);
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
@@ -157,5 +159,13 @@ export default function AttendancePage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function AttendancePage() {
+  return (
+    <RoleGuard permission="attendance:mark">
+      <AttendancePageInner />
+    </RoleGuard>
   );
 }

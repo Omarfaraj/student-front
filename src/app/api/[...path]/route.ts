@@ -22,6 +22,7 @@ async function proxy(
     if (val) headers.set(name, val);
   }
 
+  headers.set("x-frontend-origin", req.nextUrl.origin);
   const hasBody = !["GET", "HEAD"].includes(req.method);
   const body = hasBody ? await req.arrayBuffer() : undefined;
 

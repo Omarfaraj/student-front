@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SuperAdminNav } from "@/components/SuperAdminNav";
 import { redirect } from "next/navigation";
 import { fetchBillingFromBackend, getSessionFromBackend } from "@/lib/api/server";
 
@@ -17,21 +18,7 @@ export default async function SuperAdminBillingPage() {
 
   return (
     <div>
-      <header className="topbar">
-        <div className="topbar-inner">
-          <Link href="/" className="brand">
-            <span className="brand-dot">S</span>
-            <span>SchoolFlow • Super-Admin</span>
-          </Link>
-          <nav className="nav-links">
-            <Link href="/schools" className="nav-link">Tenant Schools</Link>
-            <Link href="/billing" className="nav-link active">Per-Pupil Billing</Link>
-            <Link href="/onboarding" className="nav-link">+ Onboard School</Link>
-            <Link href="/dashboard" className="nav-link">School Portal</Link>
-            <span className="badge badge-green">{session.email}</span>
-          </nav>
-        </div>
-      </header>
+      <SuperAdminNav email={session.email} />
 
       <main className="container" style={{ display: "grid", gap: 18 }}>
         <div>

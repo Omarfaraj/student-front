@@ -1,5 +1,7 @@
 "use client";
 
+import { RoleGuard } from "@/components/RoleGuard";
+
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useSchool } from "@/components/SchoolContext";
 import type { BroadcastAudience, BroadcastRecord } from "@/types/domain";
@@ -25,7 +27,7 @@ const QUICK_TEMPLATES = [
   },
 ];
 
-export default function BroadcastsPage() {
+function BroadcastsPageInner() {
   const { overview, loading } = useSchool();
   const [history, setHistory] = useState<BroadcastRecord[]>([]);
   const [counts, setCounts] = useState({ all_active: 0, overdue_fees: 0 });
@@ -222,5 +224,13 @@ export default function BroadcastsPage() {
         </section>
       </div>
     </div>
+  );
+}
+
+export default function BroadcastsPage() {
+  return (
+    <RoleGuard permission="broadcasts:send_school">
+      <BroadcastsPageInner />
+    </RoleGuard>
   );
 }

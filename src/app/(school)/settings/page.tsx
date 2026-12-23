@@ -1,5 +1,7 @@
 "use client";
 
+import { RoleGuard } from "@/components/RoleGuard";
+
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useSchool } from "@/components/SchoolContext";
 
@@ -11,7 +13,7 @@ interface StaffRow {
   role: string;
 }
 
-export default function SchoolSettingsPage() {
+function SchoolSettingsPageInner() {
   const { overview, loading, refresh } = useSchool();
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
@@ -208,5 +210,13 @@ export default function SchoolSettingsPage() {
         </form>
       </section>
     </div>
+  );
+}
+
+export default function SchoolSettingsPage() {
+  return (
+    <RoleGuard permission="school:settings">
+      <SchoolSettingsPageInner />
+    </RoleGuard>
   );
 }

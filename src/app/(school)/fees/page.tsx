@@ -1,9 +1,11 @@
 "use client";
 
+import { RoleGuard } from "@/components/RoleGuard";
+
 import { useState } from "react";
 import { useSchool } from "@/components/SchoolContext";
 
-export default function FeesPage() {
+function FeesPageInner() {
   const { overview, loading, refresh } = useSchool();
   const [busyId, setBusyId] = useState<number | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -181,5 +183,13 @@ export default function FeesPage() {
         </div>
       </section>
     </div>
+  );
+}
+
+export default function FeesPage() {
+  return (
+    <RoleGuard permission="fees:view">
+      <FeesPageInner />
+    </RoleGuard>
   );
 }

@@ -1,9 +1,11 @@
 "use client";
 
+import { RoleGuard } from "@/components/RoleGuard";
+
 import { useState } from "react";
 import { useSchool } from "@/components/SchoolContext";
 
-export default function AdmissionsPage() {
+function AdmissionsPageInner() {
   const { overview, loading, refresh } = useSchool();
   const [selectedClassByPupil, setSelectedClassByPupil] = useState<Record<number, number>>({});
   const [busyId, setBusyId] = useState<number | null>(null);
@@ -184,5 +186,13 @@ export default function AdmissionsPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function AdmissionsPage() {
+  return (
+    <RoleGuard permission="admissions:approve">
+      <AdmissionsPageInner />
+    </RoleGuard>
   );
 }

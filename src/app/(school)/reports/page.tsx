@@ -1,12 +1,14 @@
 "use client";
 
+import { RoleGuard } from "@/components/RoleGuard";
+
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useSchool } from "@/components/SchoolContext";
 import type { AssessmentRecord } from "@/types/domain";
 
 const DEFAULT_SUBJECTS = ["Mathematics", "English Language", "Science", "Social Studies"];
 
-export default function ReportsPage() {
+function ReportsPageInner() {
   const { overview, loading } = useSchool();
   const [assessments, setAssessments] = useState<AssessmentRecord[]>([]);
   const [selectedPupilId, setSelectedPupilId] = useState<number>(0);
@@ -271,5 +273,13 @@ export default function ReportsPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function ReportsPage() {
+  return (
+    <RoleGuard permission="attendance:mark">
+      <ReportsPageInner />
+    </RoleGuard>
   );
 }

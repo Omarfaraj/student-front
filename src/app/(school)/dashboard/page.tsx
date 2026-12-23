@@ -2,15 +2,17 @@
 
 import Link from "next/link";
 import { useSchool } from "@/components/SchoolContext";
+import { hasPermission } from "@/lib/auth/rbac";
 
 export default function SchoolDashboardPage() {
-  const { overview, loading } = useSchool();
+  const { user, overview, loading } = useSchool();
 
   if (loading || !overview) {
     return <div className="card">Loading school dashboard...</div>;
   }
 
   const { school, kpis, usage } = overview;
+  const role = user?.role ?? "teacher";
 
   return (
     <div style={{ display: "grid", gap: 18 }}>
@@ -51,9 +53,13 @@ export default function SchoolDashboardPage() {
           <div className="kpi-value" style={{ color: kpis.pendingApplicationCount > 0 ? "var(--amber)" : "var(--emerald)" }}>
             {kpis.pendingApplicationCount}
           </div>
-          <Link href="/admissions" style={{ fontSize: 12.5, color: "var(--teal)", fontWeight: 600 }}>
-            Open Approval Queue →
-          </Link>
+          {hasPermission(role, "admissions:approve") ? (
+            <Link href="/admissions" style={{ fontSize: 12.5, color: "var(--teal)", fontWeight: 600 }}>
+              Open Approval Queue →
+            </Link>
+          ) : (
+            <span style={{ fontSize: 12, color: "var(--muted)" }}>Managed by Admissions</span>
+          )}
         </div>
         <div className="card">
           <div className="kpi-label">Fees Collected ({school.currency})</div>
@@ -67,9 +73,13 @@ export default function SchoolDashboardPage() {
         <div className="card">
           <div className="kpi-label">Today&apos;s Attendance</div>
           <div className="kpi-value">{kpis.attendancePct}%</div>
-          <Link href="/attendance" style={{ fontSize: 12.5, color: "var(--teal)", fontWeight: 600 }}>
-            Mark 30-Sec Roll Call →
-          </Link>
+          {hasPermission(role, "attendance:mark") ? (
+            <Link href="/attendance" style={{ fontSize: 12.5, color: "var(--teal)", fontWeight: 600 }}>
+              Mark 30-Sec Roll Call →
+            </Link>
+          ) : (
+            <span style={{ fontSize: 12, color: "var(--muted)" }}>Updated daily by teachers</span>
+          )}
         </div>
       </section>
 
@@ -77,12 +87,36 @@ export default function SchoolDashboardPage() {
         <div className="card">
           <h3 style={{ marginTop: 0 }}>Quick Actions</h3>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <Link href="/admissions" className="btn btn-primary">Review Admissions ({kpis.pendingApplicationCount})</Link>
-            <Link href="/fees" className="btn btn-emerald">Verify Fee Slips ({kpis.pendingPaymentCount})</Link>
-            <Link href="/pupils" className="btn btn-outline">Add Walk-In Pupil</Link>
-            <a href={`/api/pupils/export?schoolId=${school.id}`} className="btn btn-outline">
-              Export Roster CSV
-            </a>
+            {hasPermission(role, "admissions:approve") && (
+              <Link href="/admissions" className="btn btn-primary">
+                Review Admissions ({kpis.pendingApplicationCount})
+              </Link>
+            )}
+            {hasPermission(role, "fees:view") && (
+              <Link href="/fees" className="btn btn-emerald">
+                Verify Fee Slips ({kpis.pendingPaymentCount})
+              </Link>
+            )}
+            {hasPermission(role, "attendance:mark") && (
+              <Link href="/reports" className="btn btn-outline">
+                Term Report Cards
+              </Link>
+            )}
+            {hasPermission(role, "broadcasts:send_school") && (
+              <Link href="/broadcasts" className="btn btn-outline">
+                Send Parent Broadcast
+              </Link>
+            )}
+            {hasPermission(role, "pupils:create_walkin") && (
+              <Link href="/pupils" className="btn btn-outline">
+                Add Walk-In Pupil
+              </Link>
+            )}
+            {hasPermission(role, "exports:download") && (
+              <a href={`/api/pupils/export?schoolId=${school.id}`} className="btn btn-outline">
+                Export Roster CSV
+              </a>
+            )}
           </div>
         </div>
 
