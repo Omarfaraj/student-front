@@ -169,6 +169,34 @@ export default async function HomePage() {
             </table>
           </div>
         </section>
+        <footer
+          style={{
+            borderTop: "1px solid var(--border)",
+            padding: "18px 0 8px",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: 10,
+            fontSize: 13,
+            color: "var(--muted)",
+          }}
+        >
+          <span>
+            <strong>SchoolFlow</strong> • Aligned with the Kenya Data Protection Act, 2019 (Cap 411C)
+          </span>
+          <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
+            <Link href="/privacy" style={{ color: "var(--teal)", fontWeight: 600 }}>
+              Privacy Policy (Kenya DPA)
+            </Link>
+            <Link href="/terms" style={{ color: "var(--teal)", fontWeight: 600 }}>
+              Terms &amp; Data Processing Agreement
+            </Link>
+            <Link href="/login" style={{ color: "var(--muted)" }}>
+              Staff Login
+            </Link>
+          </div>
+        </footer>
       </main>
     </div>
   );

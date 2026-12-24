@@ -242,7 +242,7 @@ export default async function PublicSchoolMicroSitePage({
         />
 
         <footer style={{ textAlign: "center", padding: "8px 0 24px", fontSize: 12.5, color: "var(--muted)" }}>
-          Powered by <Link href="/" style={{ fontWeight: 700, color: "var(--teal)" }}>SchoolFlow</Link> — Multi-School WhatsApp Administration Platform
+          Powered by <Link href="/" style={{ fontWeight: 700, color: "var(--teal)" }}>SchoolFlow</Link> • <Link href="/privacy" style={{ color: "var(--teal)", fontWeight: 600 }}>Kenya DPA 2019 Privacy Policy</Link> • <Link href="/terms" style={{ color: "var(--teal)", fontWeight: 600 }}>Terms &amp; DPA</Link>
         </footer>
       </main>
     </div>

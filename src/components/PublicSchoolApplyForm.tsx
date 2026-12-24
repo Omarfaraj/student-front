@@ -27,6 +27,7 @@ export function PublicSchoolApplyForm({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [parentalConsent, setParentalConsent] = useState(false);
 
   const [form, setForm] = useState({
     pupilFullName: "",
@@ -41,6 +42,12 @@ export function PublicSchoolApplyForm({
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (!parentalConsent) {
+      setError(
+        "Under Section 33 of the Kenya Data Protection Act, 2019, verifiable parent/guardian consent is required before submitting a child's application.",
+      );
+      return;
+    }
     setSubmitting(true);
     setError(null);
     setSuccessMsg(null);
@@ -48,7 +55,10 @@ export function PublicSchoolApplyForm({
       const res = await fetch(`/api/public/schools/${encodeURIComponent(joinCode)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          ...form,
+          parentalConsent: true,
+        }),
       });
       const data = (await res.json()) as { ok?: boolean; message?: string; error?: string };
       if (!res.ok) {
@@ -59,6 +69,7 @@ export function PublicSchoolApplyForm({
         data.message ||
           `Application received for ${form.pupilFullName} at ${schoolName}!`,
       );
+      setParentalConsent(false);
       setForm({
         ...form,
         pupilFullName: "",
@@ -81,7 +92,7 @@ export function PublicSchoolApplyForm({
   return (
     <div className="card" style={{ display: "grid", gap: 14 }}>
       <div>
-        <span className="badge badge-blue">Browser Fallback Form</span>
+        <span className="badge badge-blue">Browser Fallback Form • Kenya DPA Section 33 Compliant</span>
         <h2 style={{ margin: "8px 0 4px", fontSize: 20 }}>
           No WhatsApp Right Now? Apply Online in 60 Seconds
         </h2>
@@ -180,7 +191,7 @@ export function PublicSchoolApplyForm({
               <input
                 className="input"
                 required
-                placeholder="e.g. +15550192834"
+                placeholder="e.g. +254712345678"
                 value={form.guardianPhone}
                 onChange={(e) => setForm({ ...form, guardianPhone: e.target.value })}
               />
@@ -189,7 +200,7 @@ export function PublicSchoolApplyForm({
               <label className="label">Home Address</label>
               <input
                 className="input"
-                placeholder="Street & neighborhood"
+                placeholder="Estate / Street / Town"
                 value={form.guardianAddress}
                 onChange={(e) => setForm({ ...form, guardianAddress: e.target.value })}
               />
@@ -204,6 +215,44 @@ export function PublicSchoolApplyForm({
               />
             </div>
           </div>
+
+          <label
+            style={{
+              display: "flex",
+              gap: 10,
+              alignItems: "flex-start",
+              padding: 12,
+              borderRadius: 9,
+              background: "#f8fafc",
+              border: "1px solid var(--border)",
+              fontSize: 13,
+              lineHeight: 1.5,
+              cursor: "pointer",
+            }}
+          >
+            <input
+              type="checkbox"
+              required
+              checked={parentalConsent}
+              onChange={(e) => setParentalConsent(e.target.checked)}
+              style={{ marginTop: 3, width: 16, height: 16, flexShrink: 0 }}
+            />
+            <span>
+              <strong>Verifiable Parental / Guardian Consent (Kenya Data Protection Act, 2019 — Section 33):</strong>{" "}
+              I confirm I am the parent or legal guardian of this child and give explicit consent for{" "}
+              <strong>{schoolName}</strong> (Data Controller) and SchoolFlow (Data Processor) to process my
+              child&apos;s enrolment and medical/allergy safety details, including encrypted WhatsApp messaging and
+              cloud storage outside Kenya, in accordance with the{" "}
+              <Link href="/privacy" target="_blank" style={{ color: "var(--teal)", fontWeight: 600 }}>
+                Kenya DPA Privacy Policy
+              </Link>{" "}
+              and{" "}
+              <Link href="/terms" target="_blank" style={{ color: "var(--teal)", fontWeight: 600 }}>
+                Terms &amp; DPA
+              </Link>
+              .
+            </span>
+          </label>
 
           <div>
             <button type="submit" className="btn btn-primary" disabled={submitting}>

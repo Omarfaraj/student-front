@@ -9,6 +9,7 @@ export default function OnboardingPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [createdSchool, setCreatedSchool] = useState<School | null>(null);
+  const [dpaAccepted, setDpaAccepted] = useState(false);
 
   const [form, setForm] = useState({
     name: "",
@@ -29,6 +30,10 @@ export default function OnboardingPage() {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (!dpaAccepted) {
+      setError("Please accept the Kenya DPA 2019 Data Processing Agreement & Privacy Policy to onboard your school.");
+      return;
+    }
     setSubmitting(true);
     setError(null);
     try {
@@ -261,6 +266,43 @@ export default function OnboardingPage() {
                 </div>
               </div>
             </div>
+
+            <label
+              style={{
+                display: "flex",
+                gap: 10,
+                alignItems: "flex-start",
+                padding: 12,
+                borderRadius: 9,
+                background: "#f8fafc",
+                border: "1px solid var(--border)",
+                fontSize: 13,
+                lineHeight: 1.5,
+                cursor: "pointer",
+              }}
+            >
+              <input
+                type="checkbox"
+                required
+                checked={dpaAccepted}
+                onChange={(e) => setDpaAccepted(e.target.checked)}
+                style={{ marginTop: 3, width: 16, height: 16, flexShrink: 0 }}
+              />
+              <span>
+                <strong>Kenya Data Protection Act, 2019 (Cap 411C) Controller Confirmation:</strong> I confirm that
+                our school acts as the Data Controller for pupil &amp; parent records (subject to mandatory ODPC
+                education-sector registration), will obtain verifiable parental consent under Section 33 for
+                walk-in entries, and agrees to the{" "}
+                <Link href="/terms" target="_blank" style={{ color: "var(--teal)", fontWeight: 600 }}>
+                  Terms of Service &amp; Kenya DPA Addendum
+                </Link>{" "}
+                and{" "}
+                <Link href="/privacy" target="_blank" style={{ color: "var(--teal)", fontWeight: 600 }}>
+                  Privacy Policy
+                </Link>
+                .
+              </span>
+            </label>
 
             <button type="submit" className="btn btn-emerald" disabled={submitting}>
               {submitting ? "Provisioning School Tenant..." : "Create School & Generate Gate QR Poster"}

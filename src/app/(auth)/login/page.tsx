@@ -184,6 +184,11 @@ export default function LoginPage() {
             ))}
           </div>
         </div>
+        <footer style={{ textAlign: "center", marginTop: 22, fontSize: 12.5, color: "var(--muted)" }}>
+          Protected under the Kenya Data Protection Act, 2019 •{" "}
+          <Link href="/privacy" style={{ color: "var(--teal)", fontWeight: 600 }}>Privacy Policy</Link> •{" "}
+          <Link href="/terms" style={{ color: "var(--teal)", fontWeight: 600 }}>Terms &amp; DPA</Link>
+        </footer>
       </main>
     </div>
   );
