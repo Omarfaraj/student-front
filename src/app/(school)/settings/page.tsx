@@ -1,8 +1,9 @@
 "use client";
 
-import { RoleGuard } from "@/components/RoleGuard";
-
+import Link from "next/link";
+import type { Route } from "next";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { RoleGuard } from "@/components/RoleGuard";
 import { useSchool } from "@/components/SchoolContext";
 
 interface StaffRow {
@@ -109,17 +110,25 @@ function SchoolSettingsPageInner() {
         <div>
           <h1 style={{ margin: 0, fontSize: 23 }}>School Profile, Staff Roles &amp; Gate QR Kit</h1>
           <p style={{ margin: "2px 0 0", color: "var(--muted)", fontSize: 13.5 }}>
-            WhatsApp Join Code: <code>JOIN-{school.joinCode}</code> • Mode: <strong>{school.whatsappMode}</strong>
+            WhatsApp Join Code: <code>JOIN-{school.joinCode}</code> • Public Admissions Page:{" "}
+            <Link href={`/s/${school.joinCode}` as Route} style={{ color: "var(--teal)", fontWeight: 600 }}>
+              /s/{school.joinCode}
+            </Link>
           </p>
         </div>
-        <a
-          href={`/api/pdfs/qr-poster/${school.id}`}
-          target="_blank"
-          rel="noreferrer"
-          className="btn btn-emerald"
-        >
-          Download Printable Gate QR Poster PDF
-        </a>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <Link href={`/s/${school.joinCode}` as Route} target="_blank" className="btn btn-outline">
+            Open Public Admissions Micro-Site ↗
+          </Link>
+          <a
+            href={`/api/pdfs/qr-poster/${school.id}`}
+            target="_blank"
+            rel="noreferrer"
+            className="btn btn-emerald"
+          >
+            Download Printable Gate QR Poster PDF
+          </a>
+        </div>
       </div>
 
       {savedMsg && (

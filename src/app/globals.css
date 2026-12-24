@@ -312,3 +312,183 @@ table.table td {
   padding: 34px 32px;
   margin-bottom: 22px;
 }
+
+/* === Option 2: Desktop Collapsible Sidebar + Mobile Bottom Nav === */
+.portal-shell {
+  display: flex;
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+.sidebar {
+  width: 244px;
+  flex-shrink: 0;
+  background: var(--navy);
+  color: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #1e293b;
+  transition: width 0.2s ease;
+}
+
+.sidebar.collapsed {
+  width: 72px;
+}
+
+.sidebar-head {
+  padding: 16px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sidebar-nav {
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.side-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #cbd5e1;
+  transition: background 0.15s, color 0.15s;
+}
+
+.side-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.side-link.active {
+  background: var(--teal);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.portal-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.portal-header {
+  background: #ffffff;
+  border-bottom: 1px solid var(--border);
+  padding: 10px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.portal-content {
+  padding: 22px;
+  max-width: 1220px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .sidebar {
+    display: none;
+  }
+  .portal-content {
+    padding: 16px 14px 86px 14px;
+  }
+  .mobile-bottom-nav {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    background: #ffffff;
+    border-top: 1px solid var(--border);
+    padding: 6px 4px;
+    justify-content: space-around;
+    box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.08);
+  }
+  .mob-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+  .mob-tab.active {
+    color: var(--teal);
+    background: #f0fdfa;
+  }
+}
+
+/* === Visual Progress Bars === */
+.prog-track {
+  height: 10px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 5px;
+}
+
+.prog-bar {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+/* === Option 5: Pupil 360 Slide-Over Drawer === */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.48);
+  z-index: 60;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.drawer-panel {
+  width: min(560px, 100vw);
+  height: 100%;
+  background: #ffffff;
+  overflow-y: auto;
+  padding: 22px;
+  box-shadow: -8px 0 30px rgba(15, 23, 42, 0.22);
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+/* === Option 3: 3-Pane WhatsApp Inbox === */
+.inbox-grid {
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr) 260px;
+  gap: 14px;
+  align-items: start;
+}
+
+@media (max-width: 1080px) {
+  .inbox-grid {
+    grid-template-columns: 1fr;
+  }
+}

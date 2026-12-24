@@ -1,13 +1,35 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import {
+  AlertTriangle,
+  CreditCard,
+  FileText,
+  GraduationCap,
+  IdCard,
+  Phone,
+  ShieldCheck,
+  Users,
+  X,
+} from "lucide-react";
 import { useSchool } from "@/components/SchoolContext";
+
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? "")
+    .join("");
+}
 
 export default function PupilsPage() {
   const { overview, loading, refresh } = useSchool();
   const [query, setQuery] = useState("");
   const [showWalkIn, setShowWalkIn] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [selectedPupilId, setSelectedPupilId] = useState<number | null>(null);
+
   const [form, setForm] = useState({
     pupilFullName: "",
     dateOfBirth: "2019-04-10",
@@ -18,11 +40,33 @@ export default function PupilsPage() {
     classId: "",
   });
 
+  // Auto-open drawer when navigated via ?selected=<pupilId>
+  useEffect(() => {
+    if (typeof window === "undefined" || !overview) return;
+    const raw = new URLSearchParams(window.location.search).get("selected");
+    if (raw) {
+      const id = Number(raw);
+      if (overview.pupils.some((p) => p.id === id)) {
+        setSelectedPupilId(id);
+      }
+    }
+  }, [overview]);
+
+  // Close drawer on Escape key
+  useEffect(() => {
+    if (selectedPupilId === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedPupilId(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selectedPupilId]);
+
   if (loading || !overview) {
     return <div className="card">Loading pupil roster...</div>;
   }
 
-  const { school, classes, guardians, pupils } = overview;
+  const { school, classes, guardians, pupils, documents, invoices, payments, todayAttendance } = overview;
   const classMap = new Map(classes.map((c) => [c.id, `${c.gradeLevel} ${c.streamName}`]));
   const guardianMap = new Map(guardians.map((g) => [g.id, g]));
 
@@ -37,6 +81,18 @@ export default function PupilsPage() {
       (g?.whatsappPhone ?? "").toLowerCase().includes(q)
     );
   });
+
+  const selectedPupil = selectedPupilId ? pupils.find((p) => p.id === selectedPupilId) ?? null : null;
+  const selectedGuardian = selectedPupil ? guardianMap.get(selectedPupil.primaryGuardianId) ?? null : null;
+  const selectedSiblings = selectedPupil
+    ? pupils.filter((p) => p.primaryGuardianId === selectedPupil.primaryGuardianId && p.id !== selectedPupil.id)
+    : [];
+  const selectedDocs = selectedPupil ? documents.filter((d) => d.pupilId === selectedPupil.id) : [];
+  const selectedInvoices = selectedPupil ? invoices.filter((i) => i.pupilId === selectedPupil.id) : [];
+  const selectedPayments = selectedPupil ? payments.filter((pay) => pay.pupilId === selectedPupil.id) : [];
+  const selectedAttendanceToday = selectedPupil
+    ? todayAttendance.find((a) => a.pupilId === selectedPupil.id) ?? null
+    : null;
 
   async function handleWalkInSubmit(e: FormEvent) {
     e.preventDefault();
@@ -74,7 +130,7 @@ export default function PupilsPage() {
         <div>
           <h1 style={{ margin: 0, fontSize: 23 }}>Pupil &amp; Household Roster</h1>
           <p style={{ margin: "2px 0 0", color: "var(--muted)", fontSize: 13.5 }}>
-            {pupils.length} total records in {school.name} • Instant medical lookup &amp; 1-click CSV export
+            {pupils.length} total records in {school.name} • Click any pupil for their 360° Profile Drawer &amp; Printable Student ID Card
           </p>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
@@ -147,7 +203,7 @@ export default function PupilsPage() {
                 <th>Guardian</th>
                 <th>Medical / Allergies</th>
                 <th>Status</th>
-                <th>Letter</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -155,10 +211,14 @@ export default function PupilsPage() {
                 const g = guardianMap.get(p.primaryGuardianId);
                 const hasMedical = p.allergies !== "None" || p.medicalConditions !== "None";
                 return (
-                  <tr key={p.id}>
+                  <tr
+                    key={p.id}
+                    onClick={() => setSelectedPupilId(p.id)}
+                    style={{ cursor: "pointer" }}
+                  >
                     <td><code>{p.admissionNo ?? "PENDING"}</code></td>
                     <td>
-                      <strong>{p.fullName}</strong>
+                      <strong style={{ color: "var(--teal)" }}>{p.fullName}</strong>
                       <div style={{ fontSize: 12, color: "var(--muted)" }}>DOB: {p.dateOfBirth}</div>
                     </td>
                     <td>{p.classId ? classMap.get(p.classId) : p.gradeAppliedFor}</td>
@@ -180,18 +240,26 @@ export default function PupilsPage() {
                         {p.status}
                       </span>
                     </td>
-                    <td>
-                      {p.status === "active" && (
+                    <td onClick={(e) => e.stopPropagation()}>
+                      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          style={{ padding: "4px 9px", fontSize: 12 }}
+                          onClick={() => setSelectedPupilId(p.id)}
+                        >
+                          360° Profile
+                        </button>
                         <a
-                          href={`/api/pdfs/admission/${p.id}?schoolId=${school.id}`}
+                          href={`/api/pdfs/id-card/${p.id}?schoolId=${school.id}`}
                           target="_blank"
                           rel="noreferrer"
                           className="btn btn-outline"
                           style={{ padding: "4px 9px", fontSize: 12 }}
                         >
-                          PDF
+                          ID Card PDF
                         </a>
-                      )}
+                      </div>
                     </td>
                   </tr>
                 );
@@ -200,6 +268,374 @@ export default function PupilsPage() {
           </table>
         </div>
       </div>
+
+      {/* OPTION 5: PUPIL 360 SLIDE-OVER PROFILE DRAWER */}
+      {selectedPupil && (
+        <div className="drawer-backdrop" onClick={() => setSelectedPupilId(null)}>
+          <div className="drawer-panel" onClick={(e) => e.stopPropagation()}>
+            {/* Header */}
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <div
+                  style={{
+                    width: 48,
+                    height: 48,
+                    borderRadius: 12,
+                    background: "linear-gradient(135deg, #0f766e, #059669)",
+                    color: "#fff",
+                    display: "grid",
+                    placeItems: "center",
+                    fontWeight: 800,
+                    fontSize: 18,
+                    flexShrink: 0,
+                  }}
+                >
+                  {initials(selectedPupil.fullName)}
+                </div>
+                <div>
+                  <h2 style={{ margin: 0, fontSize: 20 }}>{selectedPupil.fullName}</h2>
+                  <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 2 }}>
+                    <code>{selectedPupil.admissionNo ?? "PENDING ID"}</code> •{" "}
+                    {selectedPupil.classId ? classMap.get(selectedPupil.classId) : selectedPupil.gradeAppliedFor} •{" "}
+                    DOB: {selectedPupil.dateOfBirth}
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="btn btn-outline"
+                style={{ padding: "6px 8px" }}
+                onClick={() => setSelectedPupilId(null)}
+                aria-label="Close drawer"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            {/* PDF Action Bar */}
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <a
+                href={`/api/pdfs/id-card/${selectedPupil.id}?schoolId=${school.id}`}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-emerald"
+                style={{ fontSize: 13 }}
+              >
+                <IdCard size={15} /> Print Student ID Card PDF
+              </a>
+              {selectedPupil.status === "active" && (
+                <>
+                  <a
+                    href={`/api/pdfs/admission/${selectedPupil.id}?schoolId=${school.id}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn btn-outline"
+                    style={{ fontSize: 13 }}
+                  >
+                    <FileText size={14} /> Admission Letter
+                  </a>
+                  <a
+                    href={`/api/pdfs/report-card/${selectedPupil.id}?schoolId=${school.id}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn btn-outline"
+                    style={{ fontSize: 13 }}
+                  >
+                    <GraduationCap size={14} /> Report Card PDF
+                  </a>
+                </>
+              )}
+            </div>
+
+            {/* Medical & Allergy Safety Banner */}
+            {selectedPupil.allergies !== "None" || selectedPupil.medicalConditions !== "None" ? (
+              <div
+                style={{
+                  background: "#fef2f2",
+                  border: "1.5px solid #fca5a5",
+                  borderRadius: 10,
+                  padding: 12,
+                  color: "#991b1b",
+                  display: "flex",
+                  gap: 10,
+                  alignItems: "flex-start",
+                }}
+              >
+                <AlertTriangle size={20} style={{ flexShrink: 0, marginTop: 2 }} />
+                <div>
+                  <strong style={{ fontSize: 13.5 }}>MEDICAL / ALLERGY ALERT</strong>
+                  <div style={{ fontSize: 13, marginTop: 2 }}>
+                    Allergies: <strong>{selectedPupil.allergies}</strong> • Conditions:{" "}
+                    <strong>{selectedPupil.medicalConditions}</strong>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div
+                style={{
+                  background: "#f0fdf4",
+                  border: "1px solid #bbf7d0",
+                  borderRadius: 10,
+                  padding: "9px 12px",
+                  color: "#166534",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 8,
+                  fontSize: 13,
+                }}
+              >
+                <ShieldCheck size={16} /> No known allergies or chronic medical conditions recorded.
+              </div>
+            )}
+
+            {/* Visual Mini Student ID Card Preview */}
+            <div
+              style={{
+                borderRadius: 12,
+                overflow: "hidden",
+                border: "1px solid #1e293b",
+                background: "linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #0f766e 100%)",
+                color: "#ffffff",
+                padding: 16,
+                display: "grid",
+                gap: 10,
+              }}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div>
+                  <div style={{ fontSize: 10.5, textTransform: "uppercase", letterSpacing: 1, opacity: 0.78 }}>
+                    Official Student Identity Card
+                  </div>
+                  <div style={{ fontWeight: 800, fontSize: 14 }}>{school.name}</div>
+                </div>
+                <span className="badge" style={{ background: "rgba(16,185,129,0.28)", color: "#a7f3d0" }}>
+                  {school.currentTermName}
+                </span>
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+                <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+                  <div
+                    style={{
+                      width: 44,
+                      height: 44,
+                      borderRadius: 10,
+                      background: "rgba(255,255,255,0.16)",
+                      border: "1px solid rgba(255,255,255,0.3)",
+                      display: "grid",
+                      placeItems: "center",
+                      fontWeight: 800,
+                      fontSize: 16,
+                    }}
+                  >
+                    {initials(selectedPupil.fullName)}
+                  </div>
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: 15 }}>{selectedPupil.fullName}</div>
+                    <div style={{ fontSize: 12, opacity: 0.85 }}>
+                      ID: {selectedPupil.admissionNo ?? "PENDING"} •{" "}
+                      {selectedPupil.classId ? classMap.get(selectedPupil.classId) : selectedPupil.gradeAppliedFor}
+                    </div>
+                    <div style={{ fontSize: 11.5, opacity: 0.75 }}>
+                      Emergency: {selectedGuardian?.emergencyContactPhone || selectedGuardian?.whatsappPhone || school.officePhone}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Guardian & Household Siblings */}
+            <div style={{ border: "1px solid var(--border)", borderRadius: 10, padding: 13, display: "grid", gap: 8 }}>
+              <div style={{ fontSize: 12, fontWeight: 700, textTransform: "uppercase", color: "var(--muted)", display: "flex", alignItems: "center", gap: 6 }}>
+                <Users size={14} /> Primary Guardian &amp; Household
+              </div>
+              {selectedGuardian ? (
+                <div style={{ fontSize: 13.5, display: "grid", gap: 4 }}>
+                  <div>
+                    <strong>{selectedGuardian.fullName}</strong> ({selectedGuardian.relationship})
+                  </div>
+                  <div style={{ color: "var(--muted)", display: "flex", alignItems: "center", gap: 6 }}>
+                    <Phone size={13} /> WhatsApp: <code>{selectedGuardian.whatsappPhone}</code>
+                  </div>
+                  <div style={{ color: "var(--muted)" }}>Address: {selectedGuardian.address}</div>
+                  <div style={{ color: "var(--muted)" }}>
+                    Emergency Contact: {selectedGuardian.emergencyContactName} ({selectedGuardian.emergencyContactPhone})
+                  </div>
+                </div>
+              ) : (
+                <div style={{ fontSize: 13, color: "var(--muted)" }}>No guardian linked.</div>
+              )}
+
+              {selectedSiblings.length > 0 && (
+                <div style={{ paddingTop: 8, borderTop: "1px solid var(--border)" }}>
+                  <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 6 }}>
+                    Siblings in {school.name} (click to switch):
+                  </div>
+                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                    {selectedSiblings.map((sib) => (
+                      <button
+                        key={sib.id}
+                        type="button"
+                        className="btn btn-outline"
+                        style={{ padding: "4px 9px", fontSize: 12 }}
+                        onClick={() => setSelectedPupilId(sib.id)}
+                      >
+                        {sib.fullName} ({sib.classId ? classMap.get(sib.classId) : sib.gradeAppliedFor})
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Attendance Snapshot */}
+            <div style={{ border: "1px solid var(--border)", borderRadius: 10, padding: 13, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div>
+                <div style={{ fontSize: 12, fontWeight: 700, textTransform: "uppercase", color: "var(--muted)" }}>
+                  Today&apos;s Roll Call
+                </div>
+                <div style={{ fontSize: 13.5, marginTop: 2 }}>
+                  {selectedAttendanceToday
+                    ? `Marked ${selectedAttendanceToday.status.toUpperCase()} on ${selectedAttendanceToday.date}`
+                    : "No roll call marked yet today."}
+                </div>
+              </div>
+              <span
+                className={`badge ${
+                  selectedAttendanceToday?.status === "present"
+                    ? "badge-green"
+                    : selectedAttendanceToday?.status === "absent"
+                      ? "badge-red"
+                      : "badge-slate"
+                }`}
+              >
+                {selectedAttendanceToday?.status ?? "unmarked"}
+              </span>
+            </div>
+
+            {/* Private Documents Vault */}
+            <div style={{ border: "1px solid var(--border)", borderRadius: 10, padding: 13, display: "grid", gap: 8 }}>
+              <div style={{ fontSize: 12, fontWeight: 700, textTransform: "uppercase", color: "var(--muted)" }}>
+                Private Document Vault ({selectedDocs.length})
+              </div>
+              {selectedDocs.length === 0 ? (
+                <div style={{ fontSize: 13, color: "var(--muted)" }}>No documents uploaded yet.</div>
+              ) : (
+                selectedDocs.map((d) => (
+                  <div
+                    key={d.id}
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      gap: 10,
+                      padding: 8,
+                      background: "#f8fafc",
+                      borderRadius: 8,
+                    }}
+                  >
+                    <div>
+                      <strong style={{ fontSize: 13 }}>{d.docType.replace("_", " ")}</strong>
+                      <div style={{ fontSize: 12, color: "var(--muted)" }}>{d.fileName}</div>
+                    </div>
+                    <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                      <span className={`badge ${d.verificationStatus === "verified" ? "badge-green" : "badge-amber"}`}>
+                        {d.verificationStatus}
+                      </span>
+                      {d.previewUrl && (
+                        <a
+                          href={d.previewUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="btn btn-outline"
+                          style={{ padding: "3px 8px", fontSize: 11.5 }}
+                        >
+                          View
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Fee Invoices & Verified Receipts */}
+            <div style={{ border: "1px solid var(--border)", borderRadius: 10, padding: 13, display: "grid", gap: 10 }}>
+              <div style={{ fontSize: 12, fontWeight: 700, textTransform: "uppercase", color: "var(--muted)", display: "flex", alignItems: "center", gap: 6 }}>
+                <CreditCard size={14} /> Term Fee Invoices &amp; Receipts ({selectedInvoices.length})
+              </div>
+              {selectedInvoices.length === 0 ? (
+                <div style={{ fontSize: 13, color: "var(--muted)" }}>No fee invoices generated yet.</div>
+              ) : (
+                selectedInvoices.map((inv) => {
+                  const bal = Math.max(0, inv.totalDue - inv.amountPaid);
+                  return (
+                    <div
+                      key={inv.id}
+                      style={{
+                        padding: 10,
+                        borderRadius: 8,
+                        background: "#f8fafc",
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        gap: 8,
+                      }}
+                    >
+                      <div>
+                        <strong style={{ fontSize: 13 }}>{inv.invoiceNo}</strong> ({inv.termName})
+                        <div style={{ fontSize: 12, color: "var(--muted)" }}>
+                          Paid {school.currency} {inv.amountPaid} / {school.currency} {inv.totalDue} • Balance:{" "}
+                          <strong style={{ color: bal > 0 ? "var(--red)" : "var(--emerald)" }}>
+                            {school.currency} {bal}
+                          </strong>
+                        </div>
+                      </div>
+                      <span className={`badge ${inv.status === "paid" ? "badge-green" : "badge-amber"}`}>
+                        {inv.status}
+                      </span>
+                    </div>
+                  );
+                })
+              )}
+
+              {selectedPayments.length > 0 && (
+                <div style={{ display: "grid", gap: 6 }}>
+                  {selectedPayments.map((pay) => (
+                    <div
+                      key={pay.id}
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        fontSize: 12.5,
+                        paddingTop: 6,
+                        borderTop: "1px dashed var(--border)",
+                      }}
+                    >
+                      <span>
+                        {school.currency} {pay.amount} ({pay.method}) • Ref <code>{pay.txReference}</code>
+                      </span>
+                      {pay.verificationStatus === "verified" ? (
+                        <a
+                          href={`/api/pdfs/receipt/${pay.id}?schoolId=${school.id}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="btn btn-outline"
+                          style={{ padding: "3px 8px", fontSize: 11.5 }}
+                        >
+                          Receipt PDF
+                        </a>
+                      ) : (
+                        <span className="badge badge-amber">{pay.verificationStatus}</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

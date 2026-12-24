@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { Route } from "next";
 import { useState, type FormEvent } from "react";
 import type { BillingCycle, PlanTier, School } from "@/types/domain";
 
@@ -89,10 +90,14 @@ export default function OnboardingPage() {
             </span>
             <h1 style={{ margin: 0 }}>{createdSchool.name} is Ready</h1>
             <p style={{ margin: 0, color: "var(--muted)" }}>
-              Your isolated school tenant has been provisioned with classes, fee schedules, and a
-              WhatsApp join code: <code>JOIN-{createdSchool.joinCode}</code>.
+              Your isolated school tenant has been provisioned with classes, fee schedules, a
+              WhatsApp join code (<code>JOIN-{createdSchool.joinCode}</code>), and your live public
+              admissions micro-site at <code>/s/{createdSchool.joinCode}</code>.
             </p>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+              <Link href={`/s/${createdSchool.joinCode}` as Route} className="btn btn-primary">
+                Open Public Admissions Micro-Site ↗
+              </Link>
               <a
                 href={`/api/pdfs/qr-poster/${createdSchool.id}`}
                 target="_blank"
@@ -101,10 +106,16 @@ export default function OnboardingPage() {
               >
                 Download Printable Gate QR Poster PDF
               </a>
-              <Link href={`/whatsapp-simulator?code=${createdSchool.joinCode}`} className="btn btn-primary">
+              <Link
+                href={{ pathname: "/whatsapp-simulator", query: { code: createdSchool.joinCode } }}
+                className="btn btn-outline"
+              >
                 Test Live Parent WhatsApp Chat
               </Link>
-              <Link href={`/dashboard?schoolId=${createdSchool.id}`} className="btn btn-outline">
+              <Link
+                href={{ pathname: "/dashboard", query: { schoolId: String(createdSchool.id) } }}
+                className="btn btn-outline"
+              >
                 Open School Admin Portal
               </Link>
             </div>
@@ -115,7 +126,7 @@ export default function OnboardingPage() {
               <h1 style={{ margin: 0, fontSize: 24 }}>Onboard a New School Tenant</h1>
               <p style={{ margin: "4px 0 0", color: "var(--muted)", fontSize: 13.5 }}>
                 Start a 14-day zero-risk pilot with fair per-active-pupil subscription pricing.
-                Your printable Gate QR Poster PDF is generated immediately.
+                Your printable Gate QR Poster PDF and public micro-site are generated immediately.
               </p>
             </div>
 
