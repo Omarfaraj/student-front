@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { CheckCircle2, MessageSquare, RefreshCw, Send, ShieldAlert, User } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Info, MessageSquare, RefreshCw, Send, ShieldAlert, User } from "lucide-react";
 import { RoleGuard } from "@/components/RoleGuard";
 import { useSchool } from "@/components/SchoolContext";
 import type { Pupil, WhatsAppSession } from "@/types/domain";
@@ -35,6 +35,7 @@ function InboxPageInner() {
   const [filterMode, setFilterMode] = useState<"all" | "handoff">("all");
   const [search, setSearch] = useState("");
   const [selectedPhone, setSelectedPhone] = useState<string>("");
+  const [mobilePane, setMobilePane] = useState<"list" | "chat" | "info">("list");
   const [draftReply, setDraftReply] = useState("");
   const [sending, setSending] = useState(false);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
@@ -145,22 +146,21 @@ function InboxPageInner() {
   const classMap = new Map(classes.map((c) => [c.id, `${c.gradeLevel} ${c.streamName}`]));
 
   return (
-    <div style={{ display: "grid", gap: 16 }}>
+    <div style={{ display: "grid", gap: 14 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: 23, display: "flex", alignItems: "center", gap: 8 }}>
-            <MessageSquare size={22} color="#0f766e" />
-            Live School WhatsApp Inbox &amp; Handoff Desk
+          <h1 style={{ margin: 0, fontSize: 21, display: "flex", alignItems: "center", gap: 8 }}>
+            <MessageSquare size={20} color="#0f766e" />
+            Live WhatsApp Inbox
           </h1>
-          <p style={{ margin: "2px 0 0", color: "var(--muted)", fontSize: 13.5 }}>
+          <p className="desktop-only" style={{ margin: "2px 0 0", color: "var(--muted)", fontSize: 13.5 }}>
             Reply directly to parents from one shared office desk — no personal staff phone numbers exposed.
           </p>
         </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
           <span className={`badge ${handoffCount > 0 ? "badge-red" : "badge-green"}`}>
-            {handoffCount} Needing Office Help
+            {handoffCount} Needs Help
           </span>
-          <span className="badge badge-slate">{threads.length} Active Parent Chats</span>
           <button
             type="button"
             className="btn btn-outline"
@@ -168,11 +168,11 @@ function InboxPageInner() {
             disabled={fetching}
             style={{ padding: "6px 12px", fontSize: 13 }}
           >
-            <RefreshCw size={14} /> {fetching ? "Refreshing..." : "Refresh"}
+            <RefreshCw size={14} /> {fetching ? "..." : "Refresh"}
           </button>
           <Link
             href={{ pathname: "/whatsapp-simulator", query: { code: school.joinCode } }}
-            className="btn btn-emerald"
+            className="btn btn-emerald desktop-only"
             style={{ padding: "6px 12px", fontSize: 13 }}
           >
             Test as Parent ↗
@@ -188,7 +188,10 @@ function InboxPageInner() {
 
       <div className="inbox-grid">
         {/* LEFT PANE: Thread Queue */}
-        <section className="card" style={{ padding: 12, display: "grid", gap: 10 }}>
+        <section
+          className={`card ${mobilePane !== "list" ? "inbox-pane-hidden-mobile" : ""}`}
+          style={{ padding: 12, display: "grid", gap: 10 }}
+        >
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
             <button
               type="button"
@@ -210,13 +213,13 @@ function InboxPageInner() {
 
           <input
             className="input"
-            style={{ padding: "7px 10px", fontSize: 13 }}
+            style={{ padding: "7px 10px" }}
             placeholder="Search guardian, phone, pupil..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
 
-          <div style={{ display: "grid", gap: 6, maxHeight: 495, overflowY: "auto" }}>
+          <div style={{ display: "grid", gap: 8, maxHeight: 500, overflowY: "auto" }}>
             {visibleThreads.length === 0 ? (
               <div style={{ padding: 16, textAlign: "center", color: "var(--muted)", fontSize: 13 }}>
                 No matching WhatsApp threads.
@@ -230,11 +233,14 @@ function InboxPageInner() {
                   <button
                     key={t.whatsappPhone}
                     type="button"
-                    onClick={() => setSelectedPhone(t.whatsappPhone)}
+                    onClick={() => {
+                      setSelectedPhone(t.whatsappPhone);
+                      setMobilePane("chat");
+                    }}
                     style={{
                       textAlign: "left",
-                      padding: 10,
-                      borderRadius: 9,
+                      padding: 12,
+                      borderRadius: 10,
                       border: isSelected ? "1.5px solid var(--teal)" : "1px solid var(--border)",
                       background: isSelected ? "#f0fdfa" : "#ffffff",
                       cursor: "pointer",
@@ -243,20 +249,20 @@ function InboxPageInner() {
                     }}
                   >
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
-                      <strong style={{ fontSize: 13.5, color: "var(--ink)" }}>{t.guardianName}</strong>
+                      <strong style={{ fontSize: 14, color: "var(--ink)" }}>{t.guardianName}</strong>
                       {isHandoff ? (
                         <span className="badge badge-red" style={{ fontSize: 10.5 }}>Needs Help</span>
                       ) : (
                         <span className="badge badge-slate" style={{ fontSize: 10.5 }}>{t.activeFlow}</span>
                       )}
                     </div>
-                    <div style={{ fontSize: 11.5, color: "var(--muted)", display: "flex", justifyContent: "space-between" }}>
+                    <div style={{ fontSize: 12, color: "var(--muted)", display: "flex", justifyContent: "space-between" }}>
                       <span>{t.whatsappPhone}</span>
                       <span>{t.pupils.length} pupil{t.pupils.length === 1 ? "" : "s"}</span>
                     </div>
                     <div
                       style={{
-                        fontSize: 12,
+                        fontSize: 12.5,
                         color: "#475569",
                         whiteSpace: "nowrap",
                         overflow: "hidden",
@@ -273,25 +279,68 @@ function InboxPageInner() {
         </section>
 
         {/* CENTER PANE: Live WhatsApp Conversation */}
-        <section style={{ display: "grid", gap: 10 }}>
+        <section
+          className={mobilePane !== "chat" ? "inbox-pane-hidden-mobile" : ""}
+          style={{ display: "grid", gap: 10 }}
+        >
           {activeThread ? (
             <div className="wa-frame" style={{ height: 615 }}>
               <div className="wa-top">
-                <div>
-                  <div style={{ fontWeight: 700, fontSize: 15 }}>{activeThread.guardianName}</div>
-                  <div style={{ fontSize: 12, opacity: 0.85 }}>
-                    {activeThread.whatsappPhone} • Flow: {activeThread.activeFlow.replace("_", " ")}
+                <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
+                  <button
+                    type="button"
+                    className="mobile-only"
+                    onClick={() => setMobilePane("list")}
+                    aria-label="Back to chats"
+                    style={{
+                      background: "rgba(255,255,255,0.16)",
+                      border: 0,
+                      color: "#fff",
+                      borderRadius: 8,
+                      padding: 6,
+                      cursor: "pointer",
+                    }}
+                  >
+                    <ArrowLeft size={18} />
+                  </button>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontWeight: 700, fontSize: 14.5, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                      {activeThread.guardianName}
+                    </div>
+                    <div style={{ fontSize: 11.5, opacity: 0.85 }}>
+                      {activeThread.whatsappPhone}
+                    </div>
                   </div>
                 </div>
-                {activeThread.activeFlow === "human_handoff" ? (
-                  <span className="badge" style={{ background: "#fee2e2", color: "#991b1b" }}>
-                    <ShieldAlert size={12} style={{ marginRight: 4 }} /> Human Handoff Active
-                  </span>
-                ) : (
-                  <span className="badge" style={{ background: "#d1fae5", color: "#065f46" }}>
-                    AI Bot Active
-                  </span>
-                )}
+                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  {activeThread.activeFlow === "human_handoff" ? (
+                    <span className="badge" style={{ background: "#fee2e2", color: "#991b1b" }}>
+                      <ShieldAlert size={12} style={{ marginRight: 3 }} /> Handoff
+                    </span>
+                  ) : (
+                    <span className="badge desktop-only" style={{ background: "#d1fae5", color: "#065f46" }}>
+                      AI Bot Active
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    className="mobile-only"
+                    onClick={() => setMobilePane("info")}
+                    aria-label="Guardian info"
+                    style={{
+                      background: "rgba(255,255,255,0.18)",
+                      border: 0,
+                      color: "#fff",
+                      borderRadius: 8,
+                      padding: "6px 8px",
+                      fontSize: 12,
+                      fontWeight: 600,
+                      cursor: "pointer",
+                    }}
+                  >
+                    <Info size={16} />
+                  </button>
+                </div>
               </div>
 
               <div className="wa-messages">
@@ -325,7 +374,7 @@ function InboxPageInner() {
                             target="_blank"
                             rel="noreferrer"
                             className="btn btn-outline"
-                            style={{ padding: "4px 9px", fontSize: 11.5, background: "#ffffff" }}
+                            style={{ padding: "4px 9px", fontSize: 11.5, minHeight: 32, background: "#ffffff" }}
                           >
                             {m.attachment.kind === "pdf" ? "📄" : "🖼️"} {m.attachment.label}
                           </a>
@@ -358,8 +407,8 @@ function InboxPageInner() {
                     onClick={() => setDraftReply(qr)}
                     style={{
                       flexShrink: 0,
-                      fontSize: 11.5,
-                      padding: "4px 9px",
+                      fontSize: 12,
+                      padding: "6px 10px",
                       borderRadius: 999,
                       border: "1px solid #cbd5e1",
                       background: "#ffffff",
@@ -367,7 +416,7 @@ function InboxPageInner() {
                       cursor: "pointer",
                     }}
                   >
-                    + Quick reply {i + 1}
+                    + Quick {i + 1}
                   </button>
                 ))}
               </div>
@@ -375,34 +424,48 @@ function InboxPageInner() {
               <form onSubmit={(e) => void sendReply(false, e)} className="wa-composer" style={{ flexWrap: "wrap" }}>
                 <input
                   className="input"
-                  style={{ flex: 1, minWidth: 180 }}
-                  placeholder={`Reply to ${activeThread.guardianName} via school WhatsApp...`}
+                  style={{ flex: 1, minWidth: 160 }}
+                  placeholder={`Reply to ${activeThread.guardianName}...`}
                   value={draftReply}
                   onChange={(e) => setDraftReply(e.target.value)}
                 />
-                <button type="submit" className="btn btn-primary" disabled={sending || !draftReply.trim()}>
-                  <Send size={14} /> Send
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-emerald"
-                  disabled={sending || !draftReply.trim()}
-                  onClick={() => void sendReply(true)}
-                  title="Send reply and hand conversation back to the 24/7 AI bot"
-                >
-                  <CheckCircle2 size={14} /> Send &amp; Resolve
-                </button>
+                <div style={{ display: "flex", gap: 6 }}>
+                  <button type="submit" className="btn btn-primary" disabled={sending || !draftReply.trim()}>
+                    <Send size={15} /> Send
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-emerald"
+                    disabled={sending || !draftReply.trim()}
+                    onClick={() => void sendReply(true)}
+                    title="Send reply and hand conversation back to the 24/7 AI bot"
+                  >
+                    <CheckCircle2 size={15} /> Resolve
+                  </button>
+                </div>
               </form>
             </div>
           ) : (
             <div className="card" style={{ textAlign: "center", padding: 48, color: "var(--muted)" }}>
-              Select a parent WhatsApp conversation on the left to view messages and reply.
+              Select a parent WhatsApp conversation to view messages and reply.
             </div>
           )}
         </section>
 
         {/* RIGHT PANE: Linked Pupil & Fee Context */}
-        <aside className="card" style={{ padding: 14, display: "grid", gap: 14 }}>
+        <aside
+          className={`card ${mobilePane !== "info" ? "inbox-pane-hidden-mobile" : ""}`}
+          style={{ padding: 14, display: "grid", gap: 14 }}
+        >
+          <button
+            type="button"
+            className="btn btn-outline mobile-only"
+            onClick={() => setMobilePane("chat")}
+            style={{ justifyContent: "flex-start" }}
+          >
+            <ArrowLeft size={16} /> Back to Chat
+          </button>
+
           {activeThread ? (
             <>
               <div>
@@ -495,7 +558,7 @@ function InboxPageInner() {
                           <Link
                             href={{ pathname: "/pupils", query: { selected: String(p.id) } }}
                             className="btn btn-outline"
-                            style={{ padding: "3px 8px", fontSize: 11.5 }}
+                            style={{ padding: "4px 9px", fontSize: 12 }}
                           >
                             Open 360° Drawer
                           </Link>

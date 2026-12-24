@@ -13,18 +13,23 @@
   --border: #e2e8f0;
   --muted: #64748b;
   --text: #0f172a;
+  --ink: #0f172a;
 }
 
 * {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
+html,
 body {
   margin: 0;
+  padding: 0;
   background: var(--bg);
   color: var(--text);
   font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   line-height: 1.5;
+  overflow-x: hidden;
 }
 
 a {
@@ -42,6 +47,9 @@ a {
   background: var(--navy);
   color: #ffffff;
   border-bottom: 3px solid var(--teal);
+  position: sticky;
+  top: 0;
+  z-index: 30;
 }
 
 .topbar-inner {
@@ -51,7 +59,7 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
@@ -73,6 +81,7 @@ a {
   justify-content: center;
   font-weight: 800;
   font-size: 14px;
+  flex-shrink: 0;
 }
 
 .nav-links {
@@ -88,6 +97,7 @@ a {
   font-size: 13.5px;
   color: #cbd5e1;
   transition: background 0.15s, color 0.15s;
+  white-space: nowrap;
 }
 
 .nav-link:hover,
@@ -99,20 +109,20 @@ a {
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 18px 20px;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 .grid-4 {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
   gap: 14px;
 }
 
 .grid-2 {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   gap: 16px;
 }
 
@@ -136,13 +146,19 @@ a {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 8px 14px;
-  border-radius: 7px;
+  padding: 9px 14px;
+  min-height: 38px;
+  border-radius: 8px;
   font-size: 13.5px;
   font-weight: 600;
   border: 1px solid transparent;
   cursor: pointer;
-  transition: opacity 0.15s, background 0.15s;
+  transition: opacity 0.15s, background 0.15s, transform 0.08s;
+  touch-action: manipulation;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .btn:disabled {
@@ -161,6 +177,11 @@ a {
 
 .btn-emerald {
   background: var(--emerald);
+  color: #ffffff;
+}
+
+.btn-danger {
+  background: #dc2626;
   color: #ffffff;
 }
 
@@ -184,10 +205,11 @@ a {
 .select,
 .textarea {
   width: 100%;
-  padding: 8px 11px;
+  padding: 9px 12px;
+  min-height: 40px;
   border: 1px solid #cbd5e1;
-  border-radius: 7px;
-  font-size: 13.5px;
+  border-radius: 8px;
+  font-size: 14px;
   font-family: inherit;
   background: #ffffff;
   color: var(--text);
@@ -219,6 +241,7 @@ a {
 
 .table-wrap {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 table.table {
@@ -236,6 +259,7 @@ table.table th {
   text-transform: uppercase;
   letter-spacing: 0.3px;
   border-bottom: 1px solid var(--border);
+  white-space: nowrap;
 }
 
 table.table td {
@@ -244,7 +268,7 @@ table.table td {
   vertical-align: top;
 }
 
-/* WhatsApp Simulator styles */
+/* WhatsApp Simulator & Inbox styles */
 .wa-frame {
   border-radius: 14px;
   overflow: hidden;
@@ -262,11 +286,13 @@ table.table td {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
 }
 
 .wa-messages {
   flex: 1;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 14px;
   display: flex;
   flex-direction: column;
@@ -279,6 +305,7 @@ table.table td {
   border-radius: 10px;
   font-size: 13.5px;
   white-space: pre-wrap;
+  word-break: break-word;
   line-height: 1.45;
   box-shadow: 0 1px 1px rgba(0, 0, 0, 0.06);
 }
@@ -313,10 +340,10 @@ table.table td {
   margin-bottom: 22px;
 }
 
-/* === Option 2: Desktop Collapsible Sidebar + Mobile Bottom Nav === */
+/* === Desktop Collapsible Sidebar + Mobile Native-Style App Shell === */
 .portal-shell {
   display: flex;
-  min-height: 100vh;
+  min-height: 100dvh;
   background: var(--bg);
 }
 
@@ -390,8 +417,11 @@ table.table td {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 25;
 }
 
 .portal-content {
@@ -401,45 +431,14 @@ table.table td {
   margin: 0 auto;
 }
 
-.mobile-bottom-nav {
+.mobile-bottom-nav,
+.mobile-sheet-backdrop,
+.mobile-only {
   display: none;
 }
 
-@media (max-width: 860px) {
-  .sidebar {
-    display: none;
-  }
-  .portal-content {
-    padding: 16px 14px 86px 14px;
-  }
-  .mobile-bottom-nav {
-    display: flex;
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 40;
-    background: #ffffff;
-    border-top: 1px solid var(--border);
-    padding: 6px 4px;
-    justify-content: space-around;
-    box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.08);
-  }
-  .mob-tab {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--muted);
-    padding: 4px 8px;
-    border-radius: 6px;
-  }
-  .mob-tab.active {
-    color: var(--teal);
-    background: #f0fdfa;
-  }
+.desktop-only {
+  display: block;
 }
 
 /* === Visual Progress Bars === */
@@ -457,11 +456,11 @@ table.table td {
   transition: width 0.3s ease;
 }
 
-/* === Option 5: Pupil 360 Slide-Over Drawer === */
+/* === Pupil 360 Slide-Over Drawer === */
 .drawer-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.48);
+  background: rgba(15, 23, 42, 0.52);
   z-index: 60;
   display: flex;
   justify-content: flex-end;
@@ -472,6 +471,7 @@ table.table td {
   height: 100%;
   background: #ffffff;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 22px;
   box-shadow: -8px 0 30px rgba(15, 23, 42, 0.22);
   display: grid;
@@ -479,7 +479,7 @@ table.table td {
   align-content: start;
 }
 
-/* === Option 3: 3-Pane WhatsApp Inbox === */
+/* === 3-Pane WhatsApp Inbox === */
 .inbox-grid {
   display: grid;
   grid-template-columns: 290px minmax(0, 1fr) 260px;
@@ -487,8 +487,224 @@ table.table td {
   align-items: start;
 }
 
-@media (max-width: 1080px) {
+.mob-badge-dot {
+  position: absolute;
+  top: 2px;
+  right: 8px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mobile-sticky-cta {
+  display: none;
+}
+
+/* === Tablet & Mobile Shell (<= 860px) === */
+@media (max-width: 860px) {
+  .sidebar {
+    display: none;
+  }
+
+  .portal-header {
+    padding: 10px 14px;
+  }
+
+  .portal-content {
+    padding: 14px 12px calc(84px + env(safe-area-inset-bottom)) 12px;
+  }
+
+  .mobile-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom)) 4px;
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+  }
+
+  .mob-tab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 5px 4px;
+    min-height: 46px;
+    border-radius: 8px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .mob-tab.active {
+    color: var(--teal);
+    background: #f0fdfa;
+  }
+
+  /* Slide-Up "More" Mobile App Menu Sheet */
+  .mobile-sheet-backdrop {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    background: rgba(15, 23, 42, 0.5);
+    align-items: flex-end;
+  }
+
+  .mobile-sheet {
+    width: 100%;
+    background: #ffffff;
+    border-top-left-radius: 18px;
+    border-top-right-radius: 18px;
+    padding: 14px 16px calc(22px + env(safe-area-inset-bottom)) 16px;
+    max-height: 82dvh;
+    overflow-y: auto;
+    display: grid;
+    gap: 12px;
+    box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.25);
+  }
+
+  .sheet-handle {
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: #cbd5e1;
+    margin: 0 auto 4px;
+  }
+
   .inbox-grid {
     grid-template-columns: 1fr;
+  }
+
+  .inbox-pane-hidden-mobile {
+    display: none !important;
+  }
+}
+
+/* === Smartphone Optimization (<= 640px) === */
+@media (max-width: 640px) {
+  .desktop-only {
+    display: none !important;
+  }
+
+  .mobile-only {
+    display: grid !important;
+  }
+
+  .container {
+    padding: 14px 12px 28px 12px;
+  }
+
+  .topbar-inner {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .nav-links {
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  .nav-links::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hero-banner {
+    padding: 20px 16px;
+    border-radius: 12px;
+  }
+
+  .hero-banner h1 {
+    font-size: 24px !important;
+  }
+
+  .card {
+    padding: 14px;
+    border-radius: 11px;
+  }
+
+  .grid-2,
+  .grid-4 {
+    grid-template-columns: 1fr !important;
+    gap: 12px;
+  }
+
+  .kpi-value {
+    font-size: 22px;
+  }
+
+  /* Prevent iOS Safari auto-zoom on form fields & improve tap comfort */
+  .input,
+  .select,
+  .textarea {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  .btn {
+    min-height: 44px;
+    padding: 9px 14px;
+  }
+
+  /* Bottom-sheet presentation for Pupil 360 drawer on phones */
+  .drawer-backdrop {
+    align-items: flex-end;
+  }
+
+  .drawer-panel {
+    width: 100vw;
+    height: 92dvh;
+    border-top-left-radius: 18px;
+    border-top-right-radius: 18px;
+    padding: 16px 14px calc(24px + env(safe-area-inset-bottom)) 14px;
+  }
+
+  /* Phone-sized WhatsApp chat frame */
+  .wa-frame {
+    height: calc(100dvh - 220px) !important;
+    min-height: 430px;
+  }
+
+  .wa-bubble {
+    max-width: 90%;
+    font-size: 14px;
+  }
+
+  .mobile-sticky-cta {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--border);
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom)) 12px;
+    gap: 8px;
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.1);
   }
 }

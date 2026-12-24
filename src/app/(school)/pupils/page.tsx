@@ -193,7 +193,88 @@ export default function PupilsPage() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <div className="table-wrap">
+        {/* Mobile Card Roster (<= 640px) */}
+        <div className="mobile-only" style={{ gap: 10 }}>
+          {filtered.map((p) => {
+            const g = guardianMap.get(p.primaryGuardianId);
+            const hasMedical = p.allergies !== "None" || p.medicalConditions !== "None";
+            return (
+              <div
+                key={p.id}
+                onClick={() => setSelectedPupilId(p.id)}
+                style={{
+                  border: "1px solid var(--border)",
+                  borderRadius: 11,
+                  padding: 12,
+                  background: "#f8fafc",
+                  display: "grid",
+                  gap: 8,
+                  cursor: "pointer",
+                }}
+              >
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
+                  <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+                    <div
+                      style={{
+                        width: 38,
+                        height: 38,
+                        borderRadius: 10,
+                        background: "linear-gradient(135deg, #0f766e, #059669)",
+                        color: "#fff",
+                        display: "grid",
+                        placeItems: "center",
+                        fontWeight: 800,
+                        fontSize: 14,
+                        flexShrink: 0,
+                      }}
+                    >
+                      {initials(p.fullName)}
+                    </div>
+                    <div>
+                      <strong style={{ fontSize: 14.5, color: "var(--navy)" }}>{p.fullName}</strong>
+                      <div style={{ fontSize: 12, color: "var(--muted)" }}>
+                        <code>{p.admissionNo ?? "PENDING"}</code> • {p.classId ? classMap.get(p.classId) : p.gradeAppliedFor}
+                      </div>
+                    </div>
+                  </div>
+                  <span className={`badge ${p.status === "active" ? "badge-green" : "badge-amber"}`}>
+                    {p.status}
+                  </span>
+                </div>
+                <div style={{ fontSize: 12.5, color: "#334155", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 6 }}>
+                  <span>Guardian: <strong>{g?.fullName}</strong> ({g?.whatsappPhone})</span>
+                  {hasMedical && (
+                    <span className="badge badge-red">
+                      {p.allergies !== "None" ? `Allergy: ${p.allergies}` : p.medicalConditions}
+                    </span>
+                  )}
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }} onClick={(e) => e.stopPropagation()}>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    style={{ fontSize: 13 }}
+                    onClick={() => setSelectedPupilId(p.id)}
+                  >
+                    360° Profile
+                  </button>
+                  <a
+                    href={`/api/pdfs/id-card/${p.id}?schoolId=${school.id}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn btn-outline"
+                    style={{ fontSize: 13 }}
+                  >
+                    ID Card PDF
+                  </a>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Desktop Table Roster */}
+        <div className="table-wrap desktop-only">
           <table className="table">
             <thead>
               <tr>

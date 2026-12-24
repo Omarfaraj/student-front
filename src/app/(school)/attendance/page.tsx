@@ -133,7 +133,7 @@ function AttendancePageInner() {
                     <strong>{p.fullName}</strong>{" "}
                     <code style={{ fontSize: 12 }}>{p.admissionNo}</code>
                   </div>
-                  <div style={{ display: "flex", gap: 6 }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 6, width: "100%", maxWidth: 360 }}>
                     {(["present", "late", "absent", "excused"] as AttendanceStatus[]).map((st) => (
                       <button
                         key={st}

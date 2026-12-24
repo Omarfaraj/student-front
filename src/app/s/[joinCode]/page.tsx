@@ -234,17 +234,29 @@ export default async function PublicSchoolMicroSitePage({
         </section>
 
         {/* BROWSER FALLBACK FORM */}
-        <PublicSchoolApplyForm
+        <div id="apply-online">
+          <PublicSchoolApplyForm
           joinCode={school.joinCode}
           schoolName={school.name}
           waNumber={waNumber}
           classes={classes}
         />
+        </div>
 
-        <footer style={{ textAlign: "center", padding: "8px 0 24px", fontSize: 12.5, color: "var(--muted)" }}>
+        <footer style={{ textAlign: "center", padding: "8px 0 74px", fontSize: 12.5, color: "var(--muted)" }}>
           Powered by <Link href="/" style={{ fontWeight: 700, color: "var(--teal)" }}>SchoolFlow</Link> • <Link href="/privacy" style={{ color: "var(--teal)", fontWeight: 600 }}>Kenya DPA 2019 Privacy Policy</Link> • <Link href="/terms" style={{ color: "var(--teal)", fontWeight: 600 }}>Terms &amp; DPA</Link>
         </footer>
       </main>
+
+      {/* Sticky Smartphone Action Bar for Parents */}
+      <div className="mobile-sticky-cta">
+        <a href={waDirectUrl} target="_blank" rel="noreferrer" className="btn btn-emerald" style={{ flex: 1 }}>
+          WhatsApp Register
+        </a>
+        <a href="#apply-online" className="btn btn-primary" style={{ flex: 1 }}>
+          Apply Online
+        </a>
+      </div>
     </div>
   );
 }
