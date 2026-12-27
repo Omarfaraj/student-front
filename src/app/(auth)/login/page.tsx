@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 const DEMO_ACCOUNTS = [
   {
@@ -39,10 +39,29 @@ const DEMO_ACCOUNTS = [
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("principal@greenwood.edu");
-  const [password, setPassword] = useState("school123");
+  const [demoMode, setDemoMode] = useState<boolean>(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const res = await fetch("/api/auth/config", { cache: "no-store" });
+        if (res.ok) {
+          const cfg = (await res.json()) as { demoMode?: boolean };
+          if (cfg.demoMode) {
+            setDemoMode(true);
+            setEmail((prev) => prev || "principal@greenwood.edu");
+            setPassword((prev) => prev || "school123");
+          }
+        }
+      } catch {
+        // Keep demo buttons hidden on network error
+      }
+    })();
+  }, []);
 
   async function submitLogin(targetEmail: string, targetPassword: string) {
     setLoading(true);
@@ -91,7 +110,7 @@ export default function LoginPage() {
       </header>
 
       <main className="container" style={{ maxWidth: 920 }}>
-        <div className="grid-2" style={{ alignItems: "start" }}>
+        <div className={demoMode ? "grid-2" : ""} style={{ alignItems: "start", maxWidth: demoMode ? undefined : 460, margin: demoMode ? undefined : "0 auto" }}>
           <form onSubmit={handleFormSubmit} className="card" style={{ display: "grid", gap: 14 }}>
             <div>
               <h1 style={{ margin: 0, fontSize: 23 }}>Sign In to SchoolFlow</h1>
@@ -141,7 +160,7 @@ export default function LoginPage() {
             </div>
           </form>
 
-          <div className="card" style={{ display: "grid", gap: 10 }}>
+          {demoMode && <div className="card" style={{ display: "grid", gap: 10 }}>
             <div>
               <h3 style={{ margin: 0 }}>Test Role Boundaries (1-Click Sign In)</h3>
               <p style={{ margin: "2px 0 0", color: "var(--muted)", fontSize: 12.5 }}>
@@ -182,7 +201,7 @@ export default function LoginPage() {
                 <span className="badge badge-blue">{acct.badge}</span>
               </button>
             ))}
-          </div>
+          </div>}
         </div>
         <footer style={{ textAlign: "center", marginTop: 22, fontSize: 12.5, color: "var(--muted)" }}>
           Protected under the Kenya Data Protection Act, 2019 •{" "}
