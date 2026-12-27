@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { Route } from "next";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { ChangePasswordCard } from "@/components/ChangePasswordCard";
 import { RoleGuard } from "@/components/RoleGuard";
 import { useSchool } from "@/components/SchoolContext";
 
@@ -283,6 +284,8 @@ function SchoolSettingsPageInner() {
           </div>
         )}
       </section>
+
+      <ChangePasswordCard />
     </div>
   );
 }

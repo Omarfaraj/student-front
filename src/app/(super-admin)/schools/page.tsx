@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SuperAdminNav } from "@/components/SuperAdminNav";
+import { ChangePasswordCard } from "@/components/ChangePasswordCard";
 import { WhatsAppRoutingEditor } from "@/components/WhatsAppRoutingEditor";
 import { redirect } from "next/navigation";
 import { fetchBillingFromBackend, getSessionFromBackend } from "@/lib/api/server";
@@ -88,6 +89,8 @@ export default async function SuperAdminSchoolsPage() {
             </table>
           </div>
         </section>
+
+        <ChangePasswordCard accountEmail={session.email} />
       </main>
     </div>
   );

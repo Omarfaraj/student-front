@@ -11,6 +11,7 @@ export default function WhatsAppSimulatorPage() {
   const [messages, setMessages] = useState<WhatsAppChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [demoAllowed, setDemoAllowed] = useState<boolean | null>(null);
 
   const loadSession = useCallback(async (schoolId: number, phone: string) => {
     const res = await fetch(
@@ -25,6 +26,19 @@ export default function WhatsAppSimulatorPage() {
 
   useEffect(() => {
     void (async () => {
+      try {
+        const cfgRes = await fetch("/api/auth/config", { cache: "no-store" });
+        if (cfgRes.ok) {
+          const cfg = (await cfgRes.json()) as { demoMode?: boolean };
+          if (!cfg.demoMode) {
+            setDemoAllowed(false);
+            return;
+          }
+        }
+      } catch {
+        // Proceed if config check unreachable
+      }
+      setDemoAllowed(true);
       const res = await fetch("/api/schools", { cache: "no-store" });
       if (!res.ok) return;
       const data = (await res.json()) as { schools: School[] };
@@ -112,6 +126,20 @@ export default function WhatsAppSimulatorPage() {
       </header>
 
       <main className="container">
+        {demoAllowed === false ? (
+          <div className="card" style={{ maxWidth: 620, margin: "32px auto", textAlign: "center", display: "grid", gap: 12, padding: 28 }}>
+            <span className="badge badge-amber" style={{ margin: "0 auto" }}>403 • Production Mode Active</span>
+            <h1 style={{ margin: 0, fontSize: 22 }}>WhatsApp Simulator Is Disabled in Production</h1>
+            <p style={{ margin: 0, color: "var(--muted)", fontSize: 14 }}>
+              <code>ENABLE_DEMO_MODE=false</code> is active on this deployment. Parents interact directly with your
+              school&apos;s official WhatsApp number, and staff reply inside the live <strong>WA Inbox</strong>.
+            </p>
+            <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap", marginTop: 4 }}>
+              <Link href="/login" className="btn btn-primary">Staff Sign In</Link>
+              <Link href="/" className="btn btn-outline">Back to Home</Link>
+            </div>
+          </div>
+        ) : (
         <div className="grid-2" style={{ alignItems: "start" }}>
           <div className="card" style={{ display: "grid", gap: 14 }}>
             <div>
@@ -308,6 +336,7 @@ export default function WhatsAppSimulatorPage() {
             </form>
           </div>
         </div>
+        )}
       </main>
     </div>
   );
