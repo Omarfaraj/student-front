@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SuperAdminNav } from "@/components/SuperAdminNav";
+import { WhatsAppRoutingEditor } from "@/components/WhatsAppRoutingEditor";
 import { redirect } from "next/navigation";
 import { fetchBillingFromBackend, getSessionFromBackend } from "@/lib/api/server";
 
@@ -22,8 +23,8 @@ export default async function SuperAdminSchoolsPage() {
           <div>
             <h1 style={{ margin: 0, fontSize: 24 }}>Multi-School Tenant Directory</h1>
             <p style={{ margin: "2px 0 0", color: "var(--muted)", fontSize: 13.5 }}>
-              Platform-wide overview of onboarded schools, WhatsApp routing modes, and active-pupil
-              enrollment.
+              Platform-wide overview of onboarded schools, dedicated Meta WhatsApp number routing, and
+              active-pupil enrollment.
             </p>
           </div>
           <Link href="/onboarding" className="btn btn-emerald">+ Provision New School</Link>
@@ -35,7 +36,7 @@ export default async function SuperAdminSchoolsPage() {
               <thead>
                 <tr>
                   <th>School Tenant</th>
-                  <th>WhatsApp Mode</th>
+                  <th>WhatsApp Number Routing</th>
                   <th>Active Pupils (Billable)</th>
                   <th>Applicants (Free)</th>
                   <th>Plan</th>
@@ -52,7 +53,13 @@ export default async function SuperAdminSchoolsPage() {
                         Code: <code>JOIN-{row.school.joinCode}</code>
                       </div>
                     </td>
-                    <td><span className="badge badge-slate">{row.school.whatsappMode}</span></td>
+                    <td>
+                      <WhatsAppRoutingEditor
+                        schoolId={row.school.id}
+                        initialMode={row.school.whatsappMode}
+                        initialPhoneNumberId={row.school.waPhoneNumberId}
+                      />
+                    </td>
                     <td><strong>{row.activePupils}</strong></td>
                     <td>{row.nonBillableCount}</td>
                     <td>{row.school.planTier.toUpperCase()} (${row.school.ratePerPupil.toFixed(2)}/mo)</td>
