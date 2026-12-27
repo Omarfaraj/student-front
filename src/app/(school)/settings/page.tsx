@@ -14,11 +14,23 @@ interface StaffRow {
   role: string;
 }
 
+interface AuditLogRow {
+  id: number;
+  actorEmail: string;
+  actorRole: string;
+  action: string;
+  entityType: string;
+  entityId: string;
+  metadata: Record<string, unknown>;
+  createdAt: string;
+}
+
 function SchoolSettingsPageInner() {
   const { overview, loading, refresh } = useSchool();
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   const [staff, setStaff] = useState<StaffRow[]>([]);
+  const [auditLogs, setAuditLogs] = useState<AuditLogRow[]>([]);
   const [staffForm, setStaffForm] = useState({
     fullName: "",
     email: "",
@@ -37,10 +49,17 @@ function SchoolSettingsPageInner() {
   });
 
   const loadStaff = useCallback(async (schoolId: number) => {
-    const res = await fetch(`/api/staff?schoolId=${schoolId}`, { cache: "no-store" });
-    if (res.ok) {
-      const data = await res.json();
+    const [staffRes, auditRes] = await Promise.all([
+      fetch(`/api/staff?schoolId=${schoolId}`, { cache: "no-store" }),
+      fetch(`/api/audit-logs?schoolId=${schoolId}&limit=30`, { cache: "no-store" }),
+    ]);
+    if (staffRes.ok) {
+      const data = await staffRes.json();
       setStaff(data.staff ?? []);
+    }
+    if (auditRes.ok) {
+      const aData = await auditRes.json();
+      setAuditLogs(aData.logs ?? []);
     }
   }, []);
 
@@ -217,6 +236,52 @@ function SchoolSettingsPageInner() {
             <button type="submit" className="btn btn-emerald">Create Staff Account</button>
           </div>
         </form>
+      </section>
+
+      <section className="card" style={{ display: "grid", gap: 12 }}>
+        <div>
+          <h3 style={{ margin: 0 }}>Security &amp; Financial Audit Log ({auditLogs.length})</h3>
+          <p style={{ margin: "2px 0 0", color: "var(--muted)", fontSize: 13 }}>
+            Immutable accountability trail of admission approvals, fee slip verifications, broadcasts, and roll-call submissions.
+          </p>
+        </div>
+        {auditLogs.length === 0 ? (
+          <div style={{ fontSize: 13, color: "var(--muted)" }}>
+            No audit events recorded yet. Actions taken by Principals, Bursars, and Teachers appear here automatically.
+          </div>
+        ) : (
+          <div className="table-wrap">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Time (UTC)</th>
+                  <th>Staff Actor</th>
+                  <th>Action</th>
+                  <th>Record</th>
+                </tr>
+              </thead>
+              <tbody>
+                {auditLogs.map((log) => (
+                  <tr key={log.id}>
+                    <td style={{ whiteSpace: "nowrap", fontSize: 12.5 }}>
+                      <code>{log.createdAt.slice(0, 19).replace("T", " ")}</code>
+                    </td>
+                    <td>
+                      <strong>{log.actorEmail}</strong>{" "}
+                      <span className="badge badge-slate">{log.actorRole}</span>
+                    </td>
+                    <td>
+                      <span className="badge badge-blue">{log.action}</span>
+                    </td>
+                    <td style={{ fontSize: 12.5 }}>
+                      <code>{log.entityType}#{log.entityId}</code>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
     </div>
   );
